@@ -1,0 +1,137 @@
+IDENTITYRESOLVER v1.0.0 - CHEAT SHEET
+Cross-Platform Identity Linker for Financial Surveillance
+Built by ATLAS | Team Brain / Metaphy LLC | 2026
+===============================================================
+
+QUICK START
+-----------
+python identityresolver.py demo
+python identityresolver.py --version
+python identityresolver.py --help
+
+COMMANDS
+--------
+add       Add one account record
+resolve   Find matches for an account
+cluster   Build identity clusters (Union-Find)
+export    Export SAME_PERSON edges for InvestigationWeb3D
+status    Database stats
+import    Bulk import from CSV
+demo      Built-in demo (3 actors, 9 accounts)
+clean     Reset database
+
+ADD AN ACCOUNT
+--------------
+python identityresolver.py add \
+  --platform twitter \
+  --handle moonshot_king \
+  --name "Moonshot King" \
+  --email king@proton.me
+
+Platforms: twitter reddit stocktwits discord telegram
+           facebook instagram linkedin youtube github
+           4chan wallstreetbets seekingalpha investorshub
+           tradingview finviz custom
+
+RESOLVE MATCHES
+---------------
+python identityresolver.py resolve --handle moonshot_king --platform twitter
+python identityresolver.py resolve --id <record_id>
+python identityresolver.py resolve --handle moonshot_king --min-score 60 --verbose
+
+CLUSTER
+-------
+python identityresolver.py cluster                    # default min-score=60
+python identityresolver.py cluster --min-score 80     # conservative (STRONG+)
+python identityresolver.py cluster --rebuild          # rebuild from scratch
+
+EXPORT TO InvestigationWeb3D
+-----------------------------
+python identityresolver.py export --output edges.json
+python identityresolver.py export --format json       # stdout
+
+BULK IMPORT (CSV)
+-----------------
+python identityresolver.py import --file accounts.csv --platform stocktwits
+python identityresolver.py import --file accounts.csv \
+  --handle-col username \
+  --name-col full_name \
+  --email-col email_address \
+  --platform twitter
+
+CSV DEFAULT COLUMNS: handle, display_name, email
+
+STATUS
+------
+python identityresolver.py status
+python identityresolver.py status --format json
+
+CUSTOM DATABASE
+---------------
+python identityresolver.py --db D:\cases\case001.db add --platform twitter --handle suspect
+
+CLEAN / RESET
+-------------
+python identityresolver.py clean --matches  --confirm   # clear match cache
+python identityresolver.py clean --clusters --confirm   # clear clusters
+python identityresolver.py clean --all      --confirm   # full reset
+
+SIGNAL WEIGHTS (default)
+------------------------
+--username-weight 0.40   (most stable signal, highest weight)
+--name-weight     0.30   (display name similarity)
+--email-weight    0.20   (strong when available)
+--image-weight    0.10   (pHash, requires Pillow)
+
+MATCH LEVELS
+------------
+EXACT    95-100  auto-merge
+STRONG   80-94   auto-merge (flagged)
+PROBABLE 60-79   merge (uncertain)
+WEAK     40-59   logged, not merged
+NO_MATCH  0-39   ignored
+
+ALGORITHMS
+----------
+Username:  Levenshtein + Soundex + suffix-stripping + substring
+Email:     local-part Levenshtein + domain analysis
+Name:      trigram overlap + token-sort Levenshtein
+Image:     pHash Hamming distance (optional, graceful degrade)
+
+DATABASE
+--------
+Default: ~/.identityresolver/identity.db
+Tables:  identity_records, match_results, identity_clusters, cluster_members
+WAL mode, indexed lookups, idempotent inserts
+
+OUTPUT FORMATS
+--------------
+--format text    human-readable (default)
+--format json    machine-readable
+--format csv     tabular (where supported)
+
+INVESTIGATIONWEB3D EDGE FORMAT
+-------------------------------
+{
+  "edge_type": "SAME_PERSON",
+  "source_handle": "twitter:moonshot_king",
+  "target_handle": "reddit:moonshotking",
+  "confidence": 89.9,
+  "canonical": "moonshot_king"
+}
+
+QUICK FINAI PIPELINE
+--------------------
+1. import --file accounts.csv --platform stocktwits
+2. cluster --min-score 65
+3. export --output edges.json
+4. Load edges.json into InvestigationWeb3D
+
+PRIVATE TOOL - FINAI SUITE
+--------------------------
+Not for public release. Part of FINAI financial surveillance system.
+Contact: Logan Smith / Metaphy LLC
+Request: TOOL_REQ_IDENTITYRESOLVER_001 (FORGE)
+
+===============================================================
+ATLAS | Team Brain | 2026 | Quality is not an act, it is a habit.

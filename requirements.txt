@@ -1,0 +1,6 @@
+# Optional: Pillow for profile image perceptual hashing
+# Core functionality works with zero dependencies (Python stdlib only)
+# Pillow enables the image hash analyzer for profile photo comparison
+
+# Uncomment to enable image hashing:
+# Pillow>=10.0.0
